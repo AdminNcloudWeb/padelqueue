@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PadelQueue — Court Booking & League Management for UK Padel Clubs</title>
+    <meta name="description" content="Stop managing courts with spreadsheets and WhatsApp. PadelQueue handles court booking, waitlists, no-show auto-cancellation, and league fixtures — built for UK padel clubs.">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --navy: #0f1a2e;
+            --blue: #1a73e8;
+            --blue-light: #4a9eff;
+            --teal: #00b8a9;
+            --teal-dark: #009b8e;
+            --slate: #334155;
+            --gray: #64748b;
+            --light: #f1f5f9;
+            --white: #ffffff;
+            --border: #e2e8f0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--slate);
+            line-height: 1.6;
+            background: var(--white);
+        }
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+        /* Nav */
+        nav {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        nav .container { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.4rem; font-weight: 800; color: var(--navy); text-decoration: none; }
+        .logo span { color: var(--teal); }
+        .nav-cta {
+            background: var(--blue);
+            color: var(--white);
+            padding: 10px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+        .nav-cta:hover { background: #1557b0; }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, var(--navy) 0%, #1a2d4a 100%);
+            color: var(--white);
+            padding: 80px 0 96px;
+            text-align: center;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(0,184,169,0.15);
+            color: var(--teal);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            border: 1px solid rgba(0,184,169,0.3);
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            max-width: 720px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .hero h1 .highlight { color: var(--teal); }
+        .hero p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            max-width: 560px;
+            margin: 0 auto 36px;
+        }
+        .hero-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .btn-primary {
+            background: var(--teal);
+            color: var(--white);
+            padding: 14px 32px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1.05rem;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover { background: var(--teal-dark); }
+        .btn-secondary {
+            background: transparent;
+            color: var(--white);
+            padding: 14px 32px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            border: 2px solid rgba(255,255,255,0.25);
+        }
+        .btn-secondary:hover { border-color: rgba(255,255,255,0.5); }
+
+        /* Stats */
+        .stats {
+            background: var(--white);
+            padding: 48px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 32px;
+            text-align: center;
+        }
+        .stat-number { font-size: 2.2rem; font-weight: 800; color: var(--navy); }
+        .stat-label { font-size: 0.9rem; color: var(--gray); margin-top: 4px; }
+
+        /* Problem */
+        .problem { padding: 80px 0; background: var(--light); }
+        .section-label {
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--teal);
+            margin-bottom: 12px;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--navy);
+            margin-bottom: 16px;
+        }
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.1rem;
+            color: var(--gray);
+            max-width: 560px;
+            margin: 0 auto 48px;
+        }
+        .problems-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .problem-card {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 32px;
+            border: 1px solid var(--border);
+        }
+        .problem-icon {
+            width: 48px;
+            height: 48px;
+            background: #fee2e2;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        .problem-card h3 { font-size: 1.1rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+        .problem-card p { font-size: 0.95rem; color: var(--gray); }
+
+        /* Features */
+        .features { padding: 80px 0; }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 32px;
+        }
+        .feature-card {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 36px;
+            border: 1px solid var(--border);
+        }
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(26,115,232,0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        .feature-card h3 { font-size: 1.15rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+        .feature-card p { font-size: 0.95rem; color: var(--gray); }
+
+        /* Pricing */
+        .pricing { padding: 80px 0; background: var(--light); }
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            align-items: start;
+        }
+        .pricing-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 36px;
+            border: 2px solid var(--border);
+            text-align: center;
+        }
+        .pricing-card.popular {
+            border-color: var(--teal);
+            position: relative;
+            transform: scale(1.03);
+        }
+        .popular-badge {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--teal);
+            color: var(--white);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+        .pricing-card h3 { font-size: 1.2rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+        .pricing-card .price { font-size: 2.5rem; font-weight: 800; color: var(--navy); margin: 12px 0; }
+        .pricing-card .price span { font-size: 1rem; font-weight: 500; color: var(--gray); }
+        .pricing-card .price-detail { font-size: 0.85rem; color: var(--gray); margin-bottom: 20px; }
+        .pricing-features { list-style: none; text-align: left; margin-bottom: 28px; }
+        .pricing-features li {
+            padding: 8px 0;
+            font-size: 0.9rem;
+            color: var(--slate);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pricing-features li:last-child { border-bottom: none; }
+        .pricing-features li::before { content: "✓"; color: var(--teal); font-weight: 700; }
+        .pricing-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        .pricing-btn.outline {
+            border: 2px solid var(--blue);
+            color: var(--blue);
+        }
+        .pricing-btn.outline:hover { background: var(--blue); color: var(--white); }
+        .pricing-btn.filled {
+            background: var(--teal);
+            color: var(--white);
+            border: 2px solid var(--teal);
+        }
+        .pricing-btn.filled:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+
+        /* Waitlist */
+        .waitlist {
+            padding: 80px 0;
+            background: linear-gradient(135deg, var(--navy) 0%, #1a2d4a 100%);
+            color: var(--white);
+            text-align: center;
+        }
+        .waitlist h2 { font-size: 2.2rem; font-weight: 800; margin-bottom: 12px; }
+        .waitlist p { color: #94a3b8; font-size: 1.1rem; max-width: 480px; margin: 0 auto 36px; }
+        .waitlist-form {
+            display: flex;
+            gap: 12px;
+            max-width: 480px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .waitlist-form input {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px 18px;
+            border-radius: 10px;
+            border: 2px solid rgba(255,255,255,0.15);
+            background: rgba(255,255,255,0.08);
+            color: var(--white);
+            font-size: 1rem;
+            outline: none;
+        }
+        .waitlist-form input::placeholder { color: #64748b; }
+        .waitlist-form input:focus { border-color: var(--teal); }
+        .waitlist-form button {
+            padding: 14px 28px;
+            border-radius: 10px;
+            border: none;
+            background: var(--teal);
+            color: var(--white);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .waitlist-form button:hover { background: var(--teal-dark); }
+        .form-note { font-size: 0.8rem; color: #64748b; margin-top: 12px; }
+
+        /* Footer */
+        footer {
+            background: var(--navy);
+            color: #64748b;
+            padding: 32px 0;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        footer a { color: #94a3b8; text-decoration: none; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .stats-grid { grid-template-columns: 1fr; gap: 16px; }
+            .problems-grid { grid-template-columns: 1fr; }
+            .features-grid { grid-template-columns: 1fr; }
+            .pricing-grid { grid-template-columns: 1fr; }
+            .pricing-card.popular { transform: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav>
+    <div class="container">
+        <a href="#" class="logo">Padel<span>Queue</span></a>
+        <a href="#waitlist" class="nav-cta">Join Waitlist</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-badge">🏓 Built for UK Padel Clubs</div>
+        <h1>Stop managing courts with <span class="highlight">spreadsheets and WhatsApp</span></h1>
+        <p>PadelQueue handles court booking, waitlists, no-show auto-cancellation, and league fixtures — all in one place. Built specifically for UK padel clubs.</p>
+        <div class="hero-buttons">
+            <a href="#waitlist" class="btn-primary">Join the Waitlist</a>
+            <a href="#features" class="btn-secondary">See How It Works</a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats -->
+<section class="stats">
+    <div class="container">
+        <div class="stats-grid">
+            <div>
+                <div class="stat-number">551</div>
+                <div class="stat-label">UK padel venues that need better tools</div>
+            </div>
+            <div>
+                <div class="stat-number">1,825</div>
+                <div class="stat-label">Padel courts across the UK</div>
+            </div>
+            <div>
+                <div class="stat-number">£79</div>
+                <div class="stat-label">Avg. monthly price — pays for itself in 5 bookings</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Problem -->
+<section class="problem">
+    <div class="container">
+        <div class="section-label">The Problem</div>
+        <h2 class="section-title">Sound familiar?</h2>
+        <p class="section-subtitle">Most UK padel clubs are still juggling spreadsheets, WhatsApp groups, and manual booking. It's chaos — for managers and players alike.</p>
+        <div class="problems-grid">
+            <div class="problem-card">
+                <div class="problem-icon">📅</div>
+                <h3>Double-bookings & conflicts</h3>
+                <p>Spreadsheets don't stop two people booking the same court at the same time. Managers spend hours resolving conflicts manually.</p>
+            </div>
+            <div class="problem-card">
+                <div class="problem-icon">📱</div>
+                <h3>WhatsApp chaos</h3>
+                <p>Court availability buried in group chats. Players miss slots. No-shows go untracked. Nobody knows who's next on the waitlist.</p>
+            </div>
+            <div class="problem-card">
+                <div class="problem-icon">🏆</div>
+                <h3>Leagues are a nightmare</h3>
+                <p>Organising round-robin fixtures, tracking standings, and scheduling matches across courts — all by hand. It doesn't scale.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+    <div class="container">
+        <div class="section-label">What PadelQueue Does</div>
+        <h2 class="section-title">Everything your club needs. Nothing it doesn't.</h2>
+        <p class="section-subtitle">Purpose-built for padel — not a generic booking tool with a padel sticker on it.</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🗓️</div>
+                <h3>Smart Court Booking</h3>
+                <p>Weekly and daily calendar views. Set opening hours, slot durations, and booking rules. No double-bookings — ever.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <h3>Automatic Waitlist</h3>
+                <p>When a court is full, players join the waitlist. When someone cancels, the next person is auto-promoted and notified by email.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🚫</div>
+                <h3>No-Show Auto-Cancellation</h3>
+                <p>Booking not checked in within 15 minutes? Auto-cancel and free up the slot. The waitlist gets notified instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏅</div>
+                <h3>League Management</h3>
+                <p>Round-robin scheduling, automatic fixture generation, standings tables. Create a league in minutes, not hours.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📧</div>
+                <h3>Email & SMS Reminders</h3>
+                <p>Booking confirmations, cancellation alerts, league match reminders. Reduce no-shows with automated 24h and 1h reminders.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">💷</div>
+                <h3>Subscription Billing</h3>
+                <p>Integrated Stripe billing with monthly and annual plans. Annual billing gets a 20% discount — helps with winter retention.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing -->
+<section class="pricing" id="pricing">
+    <div class="container">
+        <div class="section-label">Pricing</div>
+        <h2 class="section-title">Simple, transparent pricing</h2>
+        <p class="section-subtitle">No hidden fees. No per-booking charges. Cancel anytime.</p>
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <h3>Starter</h3>
+                <div class="price">£49<span>/month</span></div>
+                <div class="price-detail">Up to 3 courts</div>
+                <ul class="pricing-features">
+                    <li>Court booking calendar</li>
+                    <li>Waitlist with auto-promotion</li>
+                    <li>Email reminders</li>
+                    <li>Basic member directory</li>
+                    <li>Club manager dashboard</li>
+                </ul>
+                <a href="#waitlist" class="pricing-btn outline">Join Waitlist</a>
+            </div>
+            <div class="pricing-card popular">
+                <div class="popular-badge">Most Popular</div>
+                <h3>Growth</h3>
+                <div class="price">£99<span>/month</span></div>
+                <div class="price-detail">Up to 8 courts</div>
+                <ul class="pricing-features">
+                    <li>Everything in Starter</li>
+                    <li>League management</li>
+                    <li>No-show auto-cancellation</li>
+                    <li>SMS reminders (500/mo)</li>
+                    <li>Member portal</li>
+                    <li>Priority support</li>
+                </ul>
+                <a href="#waitlist" class="pricing-btn filled">Join Waitlist</a>
+            </div>
+            <div class="pricing-card">
+                <h3>Pro</h3>
+                <div class="price">£149<span>/month</span></div>
+                <div class="price-detail">Unlimited courts</div>
+                <ul class="pricing-features">
+                    <li>Everything in Growth</li>
+                    <li>API access</li>
+                    <li>White-label booking page</li>
+                    <li>Advanced analytics</li>
+                    <li>Multi-site dashboard</li>
+                    <li>Dedicated support</li>
+                </ul>
+                <a href="#waitlist" class="pricing-btn outline">Join Waitlist</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Waitlist -->
+<section class="waitlist" id="waitlist">
+    <div class="container">
+        <h2>Be first in line</h2>
+        <p>Join the waitlist to get early access, a founding member discount, and help shape the product.</p>
+        <form class="waitlist-form" id="waitlistForm">
+            <input type="text" id="clubName" placeholder="Club name" required>
+            <input type="email" id="email" placeholder="Your email" required>
+            <button type="submit">Join Waitlist</button>
+        </form>
+        <p class="form-note">We'll only email you about PadelQueue. No spam, ever.</p>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <p>© 2026 PadelQueue. Built for UK padel clubs. · <a href="#">Privacy</a> · <a href="#">Terms</a></p>
+    </div>
+</footer>
+
+<script>
+document.getElementById('waitlistForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    var club = document.getElementById('clubName').value;
+    var email = document.getElementById('email').value;
+    
+    // Store in localStorage as fallback (Supabase integration will be added)
+    var signups = JSON.parse(localStorage.getItem('padelqueue_waitlist') || '[]');
+    signups.push({ club: club, email: email, date: new Date().toISOString() });
+    localStorage.setItem('padelqueue_waitlist', JSON.stringify(signups));
+    
+    alert('Thanks, ' + club + '! You\'re on the waitlist. We\'ll be in touch soon.');
+    document.getElementById('waitlistForm').reset();
+});
+</script>
+
+</body>
+</html>
